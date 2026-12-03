@@ -166,6 +166,98 @@
       }
     },
     {
+      "id": 7,
+      "title": "Czas odpowiedzi API (p50 / p95 / p99)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "max(quantile_over_time(0.5, {service=\"api\"} |= \"request method=\" | regexp `request method=(?P<method>[A-Z]+) path=(?P<path>\\S+) status=(?P<status>\\d{3}) duration_ms=(?P<duration_ms>[\\d.]+)` | unwrap duration_ms [$__auto]) by (service))",
+          "legendFormat": "p50"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "max(quantile_over_time(0.95, {service=\"api\"} |= \"request method=\" | regexp `request method=(?P<method>[A-Z]+) path=(?P<path>\\S+) status=(?P<status>\\d{3}) duration_ms=(?P<duration_ms>[\\d.]+)` | unwrap duration_ms [$__auto]) by (service))",
+          "legendFormat": "p95"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "max(quantile_over_time(0.99, {service=\"api\"} |= \"request method=\" | regexp `request method=(?P<method>[A-Z]+) path=(?P<path>\\S+) status=(?P<status>\\d{3}) duration_ms=(?P<duration_ms>[\\d.]+)` | unwrap duration_ms [$__auto]) by (service))",
+          "legendFormat": "p99"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "title": "Średni czas odpowiedzi wg endpointu",
+      "type": "timeseries",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "avg_over_time({service=\"api\"} |= \"request method=\" | regexp `request method=(?P<method>[A-Z]+) path=(?P<path>\\S+) status=(?P<status>\\d{3}) duration_ms=(?P<duration_ms>[\\d.]+)` | unwrap duration_ms [$__auto]) by (method, path)",
+          "legendFormat": "{{method}} {{path}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
       "id": 5,
       "title": "Logi API",
       "type": "logs",
@@ -175,7 +267,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 12,
+        "y": 20,
         "w": 24,
         "h": 12
       },
@@ -206,7 +298,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 24,
+        "y": 32,
         "w": 24,
         "h": 8
       },

@@ -1,9 +1,11 @@
+import logging
 import secrets
 import sqlite3
 import string
+import time
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, HttpUrl
 
@@ -13,6 +15,9 @@ from db import get_db, init_db
 ALPHABET = string.ascii_lowercase + string.digits
 MAX_CODE_ATTEMPTS = 10
 
+# logger uvicorna ma skonfigurowany handler, więc wpisy trafiają do logów kontenera (INFO: ...)
+logger = logging.getLogger("uvicorn.error")
+
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
@@ -21,6 +26,24 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="Skracacz linków", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def log_request_duration(request: Request, call_next):
+    start = time.perf_counter()
+    response = await call_next(request)
+    duration_ms = (time.perf_counter() - start) * 1000
+    # szablon trasy (/r/{code}) zamiast konkretnej ścieżki, żeby w Grafanie grupować po endpointach
+    route = request.scope.get("route")
+    path = route.path if route else request.url.path
+    logger.info(
+        "request method=%s path=%s status=%d duration_ms=%.3f",
+        request.method,
+        path,
+        response.status_code,
+        duration_ms,
+    )
+    return response
 
 
 class LinkIn(BaseModel):
