@@ -29,9 +29,13 @@ loki.process "logs" {
   stage.match {
     selector = "{service=\"api\"}"
 
-    // żądania healthchecka tylko zaśmiecałyby logi
+    // żądania healthchecka tylko zaśmiecałyby logi (access log uvicorna i wpis czasu odpowiedzi)
     stage.drop {
       expression = "127\\.0\\.0\\.1:\\d+ - \"GET /openapi\\.json"
+    }
+
+    stage.drop {
+      expression = "request method=GET path=/openapi\\.json "
     }
 
     // traceback trafia do jednego wpisu razem z linią ERROR

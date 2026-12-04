@@ -1,3 +1,5 @@
+import logging
+import re
 import sqlite3
 from contextlib import closing
 
@@ -51,3 +53,19 @@ def test_gives_up_after_too_many_collisions(client, monkeypatch):
     monkeypatch.setattr(main, "generate_code", lambda length: "zzzz")
     assert client.post("/links", json={"url": "https://example.com/1"}).status_code == 201
     assert client.post("/links", json={"url": "https://example.com/2"}).status_code == 503
+
+
+def test_request_duration_is_logged_with_route_template(client, caplog):
+    caplog.set_level(logging.INFO, logger="uvicorn.error")
+    client.get("/r/nope", follow_redirects=False)
+    line = next(r.getMessage() for r in caplog.records if r.getMessage().startswith("request "))
+    assert re.fullmatch(
+        r"request method=GET path=/r/\{code\} status=404 duration_ms=\d+\.\d{3}", line
+    )
+
+
+def test_request_duration_for_unknown_route_uses_raw_path(client, caplog):
+    caplog.set_level(logging.INFO, logger="uvicorn.error")
+    client.get("/brak/trasy")
+    messages = [r.getMessage() for r in caplog.records]
+    assert any(m.startswith("request method=GET path=/brak/trasy status=404") for m in messages)
