@@ -4,6 +4,7 @@ resource "azurerm_private_dns_zone" "internal" {
   tags                = data.azurerm_resource_group.main.tags
 }
 
+# Nazwy "demo", a nie "main", żeby nie kolidować z VNetem z vm.tf.disabled.
 resource "azurerm_virtual_network" "demo" {
   name                = "vnet-demo"
   address_space       = ["10.1.0.0/16"]
